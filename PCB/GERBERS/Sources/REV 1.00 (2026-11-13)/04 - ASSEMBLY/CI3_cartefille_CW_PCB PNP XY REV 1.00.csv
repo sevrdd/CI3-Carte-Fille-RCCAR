@@ -1,0 +1,27 @@
+Altium Designer Pick and Place Locations
+C:\Users\zevvvf\AppData\Local\TempReleases\Snapshot\1\Sources\REV 1.00 (2026-11-13)\04 - ASSEMBLY\CI3_cartefille_CW_PCB PNP XY REV 1.00.csv
+
+========================================================================================================================
+File Design Information:
+
+Date:       13-11-26
+Time:       07:55
+Revision:   Not in VersionControl
+Variant:    No variations
+Units used: mil
+
+"Designator","Description","Package","Layer","Center-X(mil)","Center-Y(mil)","Rotation","Assembly Note","Assembly Type","Polarized","Manufacturer #1","Part Number #1","Supplier 1","Supplier Part Number 1","HelpURL"
+"3V3","TPO - TEST POINT ROUND SMD PAD ONLY  - 2 MM","2 MM ROUND","TopLayer","828,508","87,108","0","","NONE","","","","","",""
+"GND","TPO - TEST POINT ROUND SMD PAD ONLY  - 2 MM","2 MM ROUND","TopLayer","987,008","87,108","0","","NONE","","","","","",""
+"SER1","SER - SERIAL CARTRIDGE MICRO","","BottomLayer","-22125,630","-17297,480","180","","NONE","","","","","",""
+"REV1","REV - REVISION CARTRIDGE MINI","","BottomLayer","-22125,630","-17297,480","180","","NONE","","","","","",""
+"J2","CON - Header 1X4 pins, 100Mils - TH-4","TH-4","TopLayer","551,181","826,772","90","","TH","No","","","","",""
+"Designator2","","","TopLayer","-22125,630","-17297,480","0","","","","","","","",""
+"J1","","None","BottomLayer","241,811","478,661","270","","","","","","","",""
+"U1","Description","","TopLayer","551,181","472,441","0","","","","","","","",""
+"MP1","WA-SMSA SMT Steel Spacer with internal Thread","","TopLayer","792,992","478,661","180","","","","","","","",""
+"R2","RES 150 OHM 5% 1/4W 0603","","TopLayer","897,638","801,181","90","","","","","","DigiKey","10-ERJ-UP3J151VCT-ND",""
+"R1","RES 150 OHM 5% 1/4W 0603","","TopLayer","244,095","801,181","90","","","","","","DigiKey","10-ERJ-UP3J151VCT-ND",""
+"C3","CAP CER 1UF 50V X7R 0603","","BottomLayer","265,000","826,772","0","","","","","","DigiKey","478-10073-1-ND",""
+"C2","CAP CER 1UF 50V X7R 0603","","BottomLayer","606,117","352,677","90","","","","","","DigiKey","478-10073-1-ND",""
+"C1","CAP CER 1UF 50V X7R 0603","","BottomLayer","531,496","352,677","90","","","","","","DigiKey","478-10073-1-ND",""

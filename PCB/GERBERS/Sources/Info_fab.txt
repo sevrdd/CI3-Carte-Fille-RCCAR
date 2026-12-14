@@ -1,0 +1,4 @@
+Couleur: Noir
+2 Couches
+Fini de surface: HASL (sans lead)
+Besoin de stencil
