@@ -29,8 +29,7 @@ Le projet avait pour but de concevoir un PCB de type « breakout » qui s’inte
 
 ### Logiciel
 **1.** Arduino IDE
-    - Librairie de capteur: "BMI323.h", "ScioSense_ENS160.h"
-    - Librairie bluetooth: <BLEDevice.h>, <BLEUtils.h>, <BLEServer.h>, <BLE2902.h>
+    - Librairie de l'écran I2C SSD1306
 
 **1.** Altium -> PCB 
     - Librairie Celestial utilisée
