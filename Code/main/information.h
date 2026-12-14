@@ -20,8 +20,6 @@ class Information : public Message {
 
   public:
 
-    // ONE shared copy for Batterie + Accelerometre (before, each had its own,
-    // so every message carried half zeros).
     inline static data donnees;
 
     String encodage_json() {
@@ -39,7 +37,7 @@ class Information : public Message {
 
     void envoie_message() {
 #if OFFLINE_MODE
-      return;  // no controller -> nothing to send
+      return;  
 #else
       String json = encodage_json();
       int len = json.length();

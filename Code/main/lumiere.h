@@ -21,7 +21,6 @@ public:
   int pin = LIGHTS_PIN;
   uint32_t couleur = 0x0000FF;
 
-  // Flashing (used when the car is flipped). Non-blocking: call mettre_a_jour_clignotement() often.
   bool clignote = false;
   bool phase_clignotement = false;
   unsigned long dernier_clignotement = 0;
@@ -55,7 +54,7 @@ public:
 
   void changer_la_couleur(uint32_t nouvelleCouleur) {
     couleur = nouvelleCouleur;
-    if (clignote) return;      // restored when flashing stops
+    if (clignote) return;      
     pixelsBattery.fill(couleur);
     pixelsBattery.show();
   }
@@ -71,13 +70,12 @@ public:
     if (clignote) return;
     clignote = true;
     phase_clignotement = false;
-    dernier_clignotement = 0;  // first flash happens immediately
+    dernier_clignotement = 0; 
   }
 
   void arreter_clignotement() {
     if (!clignote) return;
     clignote = false;
-    // put everything back how it was
     ledcWrite(pin, etat ? percentToPWM(intensite) : 0);
     pixelsBattery.fill(couleur);
     pixelsBattery.show();

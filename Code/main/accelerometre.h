@@ -6,23 +6,16 @@
 #include "user_define.h"
 #include "Information.h"
 
-// Minimal BMI323 driver over I2C (no external library needed).
-// Facts it relies on:
-//  - registers are 16-bit, little-endian
-//  - every I2C READ returns 2 dummy bytes before the payload
-//  - chip id register (0x00) low byte is 0x43
-//  - I2C address is 0x68 (SDO low) or 0x69 (SDO high) -> auto-detected
 class Accelerometre : public Information {
 private:
   static constexpr uint8_t  REG_CHIP_ID    = 0x00;
-  static constexpr uint8_t  REG_ACC_DATA_X = 0x03;  // X, Y, Z are 0x03, 0x04, 0x05
+  static constexpr uint8_t  REG_ACC_DATA_X = 0x03;  
   static constexpr uint8_t  REG_ACC_CONF   = 0x20;
   static constexpr uint8_t  REG_CMD        = 0x7E;
   static constexpr uint16_t CMD_SOFT_RESET = 0xDEAF;
 
-  // ACC_CONF: mode = high performance (0x7000) | range = +-4g (0x0010) | ODR = 100 Hz (0x0008)
   static constexpr uint16_t ACC_CONF_VALUE = 0x7018;
-  static constexpr float    LSB_PER_G      = 8192.0f;  // for +-4g
+  static constexpr float    LSB_PER_G      = 8192.0f;  
 
   uint8_t adresse = 0;
   bool pret = false;
@@ -46,11 +39,11 @@ private:
     Wire.write(reg);
     if (Wire.endTransmission(false) != 0) return false;
 
-    int attendu = len + 2;  // +2 dummy bytes
+    int attendu = len + 2;  
     if ((int)Wire.requestFrom((int)addr, attendu) != attendu) return false;
 
-    Wire.read();  // dummy
-    Wire.read();  // dummy
+    Wire.read();  
+    Wire.read();  
     for (uint8_t i = 0; i < len; i++) buf[i] = Wire.read();
     return true;
   }
@@ -62,16 +55,19 @@ private:
   }
 
 public:
-  float acc_x = 0, acc_y = 0, acc_z = 0;  // in g (upright & still: z ~ +1.0)
+  float acc_x = 0, acc_y = 0, acc_z = 0;  
+  float angle = 0;                        
+  float norme = 1.0f;                     
+  bool mesure_valide = true;              
 
   bool initialisation_capteur() {
-    Wire.begin(IMU_SDA_PIN, IMU_SCL_PIN);  // -1/-1 = board default pins
+    Wire.begin(IMU_SDA_PIN, IMU_SCL_PIN);  
     Wire.setClock(400000);
     delay(5);
 
     adresse = 0;
     const uint8_t candidats[2] = {0x68, 0x69};
-    for (int essai = 0; essai < 2 && adresse == 0; essai++) {  // 1st access can be ignored after power-up
+    for (int essai = 0; essai < 2 && adresse == 0; essai++) {  
       for (uint8_t a : candidats) {
         if (est_un_bmi323(a)) { adresse = a; break; }
       }
@@ -107,31 +103,42 @@ public:
     int16_t x = (int16_t)(b[0] | (b[1] << 8));
     int16_t y = (int16_t)(b[2] | (b[3] << 8));
     int16_t z = (int16_t)(b[4] | (b[5] << 8));
-    if (z == (int16_t)0x8000) return true;  // "no sample yet" marker, keep previous values
+    if (z == (int16_t)0x8000) return true;  
 
     acc_x = x / LSB_PER_G;
     acc_y = y / LSB_PER_G;
     acc_z = (z / LSB_PER_G) * IMU_Z_SIGN;
+
+    angle = atan2f(sqrtf(acc_x * acc_x + acc_y * acc_y), acc_z) * 57.29578f;
+
+    norme = sqrtf(acc_x * acc_x + acc_y * acc_y + acc_z * acc_z);
+    mesure_valide = (norme > ACC_NORME_MIN_G && norme < ACC_NORME_MAX_G);
     return true;
   }
 
-  // Debounced + hysteresis: must stay past the threshold for a few samples to trigger,
-  // and come back clearly upright to release. A bump/jump won't cut the motors.
   void detection_chute() {
+    donnees.acc_z = acc_z;
+
+    if (!mesure_valide) {     
+      compteur = 0;
+      donnees.fall_flag = renverse;  
+      return;
+    }
+
     if (!renverse) {
-      if (acc_z < FLIP_THRESHOLD_G) {
+      if (angle > TILT_LIMIT_DEG) {
         if (++compteur >= FLIP_CONFIRM_SAMPLES) { renverse = true; compteur = 0; }
       } else {
         compteur = 0;
       }
     } else {
-      if (acc_z > FLIP_RECOVER_G) {
+      if (angle < TILT_RECOVER_DEG) {
         if (++compteur >= FLIP_RECOVER_SAMPLES) { renverse = false; compteur = 0; }
       } else {
         compteur = 0;
       }
     }
-    donnees.raw_acc_z = (acc_z < FLIP_THRESHOLD_G);
+    donnees.raw_acc_z = (angle > TILT_LIMIT_DEG);
     donnees.fall_flag = renverse;
     donnees.acc_z = acc_z;
   }
@@ -139,7 +146,7 @@ public:
   void mettre_a_jour_les_donnees() {
     unsigned long now = millis();
 
-    if (!pret) {  // retry every 2 s instead of freezing the whole car forever
+    if (!pret) {  
       if (now - derniere_tentative_init < 2000) return;
       derniere_tentative_init = now;
       if (!initialisation_capteur()) return;

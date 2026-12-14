@@ -9,8 +9,6 @@
 #include "Information.h"
 #include "Accelerometre.h"
 
-// SSD1306 OLED on the same I2C bus as the BMI323.
-// Needs libraries: "Adafruit SSD1306" + "Adafruit GFX Library" (Library Manager).
 class Ecran {
 private:
   Adafruit_SSD1306 display;
@@ -19,12 +17,10 @@ private:
   unsigned long dernier_rafraichissement = 0;
 
 public:
-  // Both I2C clock speeds = 400 kHz so the display never slows down the IMU reads
   Ecran() : display(OLED_WIDTH, OLED_HEIGHT, &Wire, -1, 400000UL, 400000UL) {}
 
-  // Call AFTER the bus is started (Accelerometre::initialisation_capteur does Wire.begin)
   bool initialisation() {
-    // last arg false = do NOT call Wire.begin() again (it would reset the pins)
+
     if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_I2C_ADDR, true, false)) {
       Serial.println("[OLED] SSD1306 not found -> check OLED_I2C_ADDR in user_define.h (0x3C or 0x3D)");
       pret = false;
@@ -41,7 +37,6 @@ public:
     return true;
   }
 
-  // Self-throttled: call it every loop, it only redraws every ECRAN_INTERVAL_MS.
   void mettre_a_jour(unsigned long now, const Accelerometre& acc, bool moteurs_actifs) {
     if (!pret) return;
     if (now - dernier_rafraichissement < ECRAN_INTERVAL_MS) return;
@@ -51,7 +46,6 @@ public:
     float v   = Information::donnees.tension;
     bool  renverse = acc.est_renverse();
 
-    // Invert the whole screen while flipped (only send the command on change)
     if (renverse != inverse) {
       inverse = renverse;
       display.invertDisplay(inverse);
@@ -61,7 +55,6 @@ public:
     display.setTextColor(SSD1306_WHITE);
     display.setTextSize(1);
 
-    // --- battery text + bar ---
     display.setCursor(0, 0);
     display.printf("BAT %3d%%  %.2fV", pct, v);
     int hauteur_barre = (OLED_HEIGHT >= 64) ? 8 : 6;

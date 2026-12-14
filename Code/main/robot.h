@@ -19,7 +19,6 @@ private:
 
   bool etait_renverse = false;
 
-  // Dead-man timer. Written from the ESP-NOW callback task, read from loop(), hence volatile.
   volatile unsigned long derniere_commande = 0;
   volatile bool lien_actif = false;
 
@@ -29,26 +28,24 @@ private:
   unsigned long lastOfflinePrint = 0;
 #endif
 
-  // Flip safety: cut the motors the instant the car goes upside down.
   void gerer_renversement() {
     bool renverse = accelerometre.est_renverse();
 
     if (renverse && !etait_renverse) {
-      Serial.println("!!! FLIPPED -> motors OFF");
+      Serial.println("!!! TILT LIMIT EXCEEDED -> motors OFF");
       moteur.desactiver();
-      lumiere.demarrer_clignotement();       // flash neopixel + headlights
+      lumiere.demarrer_clignotement();       
     } else if (!renverse && etait_renverse) {
-      Serial.println("Upright again -> motors enabled");
+      Serial.println("Back under recover angle -> motors enabled");
       moteur.activer();
-      lumiere.arreter_clignotement();           // restore headlights + neopixel
-      batterie.gestion_des_threshold(lumiere);  // refresh battery colour
+      lumiere.arreter_clignotement();           
+      batterie.gestion_des_threshold(lumiere);  
     }
     etait_renverse = renverse;
   }
 
 #if OFFLINE_MODE
   void mode_hors_ligne(unsigned long now) {
-    // BOOT button toggles the fake drive (sampled every 50 ms = free debounce)
     bool bouton = digitalRead(BUTTON_PIN);
     if (bouton == LOW && dernier_etat_bouton == HIGH) {
       simulation_moteur = !simulation_moteur;
@@ -60,7 +57,7 @@ private:
     if (simulation_moteur) {
       moteur.tourner(0);
       moteur.accelerer(OFFLINE_TEST_SPEED);
-      moteur.duty_cycle();  // does nothing but stop() while the motors are disabled
+      moteur.duty_cycle();
     }
 
     if (now - lastOfflinePrint >= 250) {
@@ -68,9 +65,11 @@ private:
       if (!accelerometre.capteur_pret()) {
         Serial.println("[OFFLINE] IMU not ready (see [IMU] messages above)");
       } else {
-        Serial.printf("[OFFLINE] X=%+.2f Y=%+.2f Z=%+.2f g | %s | motors %s | fake drive %s\n",
+        Serial.printf("[OFFLINE] X=%+.2f Y=%+.2f Z=%+.2f g | tilt %.1f deg | |a|=%.2f%s | %s | motors %s | fake drive %s\n",
                       accelerometre.acc_x, accelerometre.acc_y, accelerometre.acc_z,
-                      accelerometre.est_renverse() ? "FLIPPED" : "upright",
+                      accelerometre.angle, accelerometre.norme,
+                      accelerometre.mesure_valide ? "" : " (IGNORED)",
+                      accelerometre.est_renverse() ? "TILTED" : "level",
                       moteur.actif ? "enabled" : "DISABLED",
                       simulation_moteur ? "ON" : "off");
       }
@@ -114,16 +113,15 @@ public:
     derniere_commande = millis();
     lien_actif = true;
     lumiere.update(incomingData, len);
-    moteur.update(incomingData, len);  // duty_cycle() refuses to drive while motors are disabled
+    moteur.update(incomingData, len);  
   }
 
   void update() {
     unsigned long now = millis();
 
-    lumiere.mettre_a_jour_clignotement(now);  // every loop for smooth flashing
-    ecran.mettre_a_jour(now, accelerometre, moteur.actif);  // self-throttled
+    lumiere.mettre_a_jour_clignotement(now);  
+    ecran.mettre_a_jour(now, accelerometre, moteur.actif);  
 
-    // Failsafe: controller went silent -> stop the motors
     if (lien_actif && now - derniere_commande > COMMAND_TIMEOUT_MS) {
       lien_actif = false;
       Serial.println("!!! No controller message -> motors STOPPED (failsafe)");
