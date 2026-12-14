@@ -1,59 +1,41 @@
-# CI3-Noeud-de-capteur-
+# CI3-Carte-Fille-RCCAR
 
-Projet éffectué par: Bruno Savard et William Champagne
+Projet éffectué par: William Champagne
 
-Ce projet consiste à concevoir un PCB avec des capteurs environnementaux. Ces capteurs permettent de recueillir des informations telles que la luminosité, l’humidité, la qualité de l’air et la température ambiante d’une pièce. Le tout doit être intégré dans un boîtier compact afin de pouvoir facilement le déplacer et l’utiliser dans différents environnements.
-
+Le projet avait pour but de concevoir un PCB de type « breakout » qui s’interface avec le PCB d’une microvoiture RC. De plus, il était demandé de concevoir un modèle 3D de châssis pouvant remplacer le châssis déjà présent, tout en constituant une amélioration.
 
 ## Requis électriques
-- ESP32-C3-WROOM-02-N4 (MCU)
-- ENS160-BGLM (capteur de qualité de l’air)
-- SHT41AD1B-R2 (capteur de température et d’humidité)
-- VEML7700 (capteur d’éclairement lumineux)
-- Alimentation et programmation USB-C (5 V)
-- DEL NeoPixel 3535 (diagnostic/état global)
-- Bouton RESET (MCU)
+- CLE-110-01-G-DV-AENS160-BGLM
+- BMI323 (Acceleromètre)
 
 ## Requis informatiques
-- Interface des trois capteurs par bus I²C
-- Programmation par USB-C
-- Plateforme Arduino
-- Plan de test du logiciel
+- Communication I2C (BMI323 + Écran OLED)
+- Désactivation des moteurs à 40° d’inclinaison
 
 ## Requis mécaniques
-- PCB de 50 × 50 mm
-- Vis M3
-- Boîtier
-- Accès aux capteurs et au port USB-C
-- Accès au bouton RESET à l’extérieur du boîtier
-- Boîtier compact et robuste
+- Châssis 60mmx90mm maximum 
+- PCB Carte mère doit pouvoir rentrer et se viser au châssis
+- Moteur tenu par le châssis
+- Espace pour carte fille
+
 
 ## Requis optionnels
-- Batterie LiPo
-- MOSFET PMOS (gestion de l’alimentation USB ou batterie)
-- Connecteur B2B-PH-K-S (si LiPo)
-- Circuit de recharge MCP73833-FCI/MF (si LiPo)
-- PDT DFT
+- Écran mini OLED I2C
 
 ### Matériel
-**1.** Boitier
+**1.** Châssis
 
 **2.** PCB    
 
 ### Logiciel
-**1.** VsCode
-    - Extension PlatformIO
-        - Librairie de capteur: "Adafruit_VEML7700.h", "ScioSense_ENS160.h"
-        - Librairie bluetooth: <BLEDevice.h>, <BLEUtils.h>, <BLEServer.h>, <BLE2902.h>
+**1.** Arduino IDE
+    - Librairie de l'écran I2C SSD1306
 
 **1.** Altium -> PCB 
     - Librairie Celestial utilisée
     - Librairie étudiante utilisée
 
 **3.** Fusion 360 -> Modèle 3D 
-
-### Limitations
-Le prototype actuel est limité à un affichage par port série ou bluetooth.
 
 ## Structure
 
@@ -62,17 +44,17 @@ Cette section regroupe les [modèles 3D](<3DModels/>) nécessaires pour la fabri
 
 **1.** Modèle 3D de la [carte du PCB.](<3DModels/>)
 
-![Carte PCB](3DModels/PCB/pcbdessus.png "Carte PCB")
+![Carte PCB](3DModels/PCB/pcb_image.png "Carte PCB")
 
-**2.** Modèle 3D du [support](<3DModels/>) pour la carte du tableau de bord et le raspberry pi. 
+**2.** Modèle 3D du [châssis](<3DModels/>). 
 
-![Support](3DModels/Boitier/boitiersc.png "Support")
+![Support](3DModels/Boitier/CW_CI3_Proj2.png "Support")
 
 ### Code
-Cette section contient les fichiers code du [ESP32](<Code/>)
-- #### ESP32
+Cette section contient les fichiers code de la [voiture](<Code/>)
+- #### voiture
 
-**main.cpp** Code gérant l'obtention des données des capteurs et la communication avec le port série ou bluetooth. Se trouve dans: `Code/CI3_NoeudCapteurs_WCBS/src`
+**main.cpp** Code qui fait la gestion des moteurs, capteurs et écran. Ce trouve dans '\Code\main'
 
 ### Datasheets
 Cette section contient les diverses [datasheets](<Datasheets/>) utilisées pour la conception du schéma électrique. 
